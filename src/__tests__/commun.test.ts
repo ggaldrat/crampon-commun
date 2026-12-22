@@ -200,20 +200,18 @@ describe('préparation du tour', () => {
   });
 
   it('question de fait : extrait Wikipédia d’office, plus d’outil', async () => {
-    const f = vi
-      .fn()
-      .mockResolvedValue({
-        query: {
-          pages: [
-            {
-              title: 'Pompe',
-              extract: 'Une pompe est…',
-              fullurl: 'https://fr.wikipedia.org/wiki/Pompe',
-              index: 1,
-            },
-          ],
-        },
-      });
+    const f = vi.fn().mockResolvedValue({
+      query: {
+        pages: [
+          {
+            title: 'Pompe',
+            extract: 'Une pompe est…',
+            fullurl: 'https://fr.wikipedia.org/wiki/Pompe',
+            index: 1,
+          },
+        ],
+      },
+    });
     const p = await prepareTurn('Comment fonctionne une pompe ?', {
       ...opts,
       fetchJson: f,
