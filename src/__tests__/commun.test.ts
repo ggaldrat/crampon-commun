@@ -13,6 +13,12 @@ describe('calculatrice', () => {
     ['14 272 + 5', 14277], ['2^10', 1024], ['sqrt(144)', 12], ['-(3 + 2) * 2', -10], ['2^3^2', 512],
   ])('%s = %s', (e, v) => expect(evaluate(e)).toBeCloseTo(v as number))
 
+  it('log est décimal, ln naturel ; la précision se règle', () => {
+    expect(evaluate('log(100)')).toBe(2)
+    expect(evaluate('ln(e)')).toBe(1)
+    expect(runCalculate({ expression: '1/3', precision: 4 })).toEqual({ ok: true, text: '1/3 = 0.3333' })
+  })
+
   it('n’exécute jamais de code', () => {
     expect(() => evaluate('constructor.constructor("x")()')).toThrow()
     expect(() => evaluate('1/0')).toThrow()

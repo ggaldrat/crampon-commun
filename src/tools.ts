@@ -20,6 +20,10 @@ export const TOOL_SPECS: Record<'calculate' | 'datetime' | 'wikipedia', ToolSpec
           type: 'string',
           description: 'Mathematical expression to evaluate (e.g., "2^10", "sqrt(144)", "35% of 240").',
         },
+        precision: {
+          type: 'number',
+          description: 'Number of significant digits (default: 10).',
+        },
       },
       required: ['expression'],
     },
@@ -64,10 +68,18 @@ const fail = (text: string, error = text): ToolOutput => ({ ok: false, text, err
 
 export function runCalculate(args: Record<string, unknown>): ToolOutput {
   const expression = typeof args?.expression === 'string' ? args.expression : ''
-  if (!expression) return fail('calculate: missing or empty "expression" argument')
+  if (!expression)
+    return fail(
+      'calculate: missing or empty "expression" argument',
+      'expression argument is required and must be a non-empty string'
+    )
+  const precision =
+    typeof args.precision === 'number' && args.precision >= 1 && args.precision <= 21
+      ? Math.round(args.precision)
+      : 10
   try {
     const v = evaluate(expression)
-    return { ok: true, text: `${normalizeExpression(expression)} = ${parseFloat(v.toPrecision(12))}` }
+    return { ok: true, text: `${normalizeExpression(expression)} = ${parseFloat(v.toPrecision(precision))}` }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     const words = /[a-z]{3,}/i.test(
@@ -96,7 +108,11 @@ export async function runWikipedia(
   opts: { fetchJson: FetchJson; locale: string; signal?: AbortSignal }
 ): Promise<ToolOutput> {
   const query = typeof args?.query === 'string' ? args.query.trim() : ''
-  if (!query) return fail('wikipedia: missing or empty "query" argument')
+  if (!query)
+    return fail(
+      'wikipedia: missing or empty "query" argument',
+      'query argument is required and must be a non-empty string'
+    )
   try {
     const pages = await searchWikipedia(query, opts)
     if (pages.length === 0)
