@@ -25,3 +25,20 @@ live.each([
   },
   20000,
 );
+
+live(
+  'un seul article, et la pompe explique son énergie (au-delà de la définition)',
+  async () => {
+    const p = await prepareTurn('Comment fonctionne une pompe ?', {
+      device: 'computer',
+      locale: 'fr-FR',
+      fetchJson,
+    });
+    expect(p.links).toEqual(['https://fr.wikipedia.org/wiki/Pompe']);
+    const note = p.notes.join('\n');
+    expect(note).not.toContain('Pompe à chaleur');
+    expect(note).toContain('moteur électrique');
+    console.log(note);
+  },
+  20000,
+);

@@ -54,7 +54,7 @@ export const TOOL_SPECS: Record<
   wikipedia: {
     name: 'wikipedia',
     description:
-      'Look up a fact on Wikipedia: a known person, place, event, work or concept, or how something works. Returns the introduction of the best matching articles. Not for chatting, writing, or what the user says about themselves.',
+      'Look up a fact on Wikipedia: a known person, place, event, work or concept, or how something works. Returns the introduction of the best matching article. Not for chatting, writing, or what the user says about themselves.',
     parameters: {
       type: 'object',
       properties: {

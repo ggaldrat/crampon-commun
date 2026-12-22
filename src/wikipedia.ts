@@ -1,6 +1,7 @@
 /**
  * Wikipédia par l'API officielle MediaWiki, sans clé ni relais : une requête
- * cherche et renvoie l'introduction des meilleurs articles. Chaque appli
+ * cherche et renvoie l'introduction du meilleur article (et sa section
+ * « Fonctionnement » pour une question « comment ça marche »). Chaque appli
  * fournit sa façon d'aller sur le réseau (fetchJson).
  */
 import {fold} from './text';
@@ -75,16 +76,54 @@ export function wikipediaQuery(question: string): string {
   return words.join(' ').trim() || question.trim();
 }
 
+/**
+ * La question demande comment une chose fonctionne : l'introduction seule
+ * n'en donne souvent qu'une définition (« Pompe », essai 7, 22/12/2026).
+ */
+export const asksHowItWorks = (question: string): boolean =>
+  /\bcomment (?:fonctionne|marche|ca marche|ca fonctionne|se fait|on fait|fait-on)|\bexpliqu|\bprincipe\b|\bhow (?:does|do|is|are)\b|\bexplain|\bhow .* works?\b/.test(
+    fold(question),
+  );
+
+const HOW_SECTION =
+  /fonctionnement|principe|mecanisme|functioning|operation|mechanism|how .* works?|principle/;
+
+/**
+ * Introduction, puis la section qui explique le fonctionnement s'il y en a
+ * une. Le texte arrive avec les titres au format wiki (« == Histoire == »).
+ */
+export function howItWorksPassage(extract: string): string {
+  const parts = extract.split(/^(=+ .+? =+)\s*$/m);
+  const intro = parts[0].trim();
+  for (let i = 1; i < parts.length - 1; i += 2) {
+    const title = parts[i].replace(/=/g, '').trim();
+    if (!HOW_SECTION.test(fold(title))) continue;
+    // La section et ses sous-sections, jusqu'au titre suivant de même niveau.
+    const level = parts[i].indexOf(' ');
+    let body = parts[i + 1].trim();
+    for (let j = i + 2; j < parts.length - 1; j += 2) {
+      if (parts[j].indexOf(' ') <= level) break;
+      body += `\n${parts[j].replace(/=/g, '').trim()}\n${parts[j + 1].trim()}`;
+    }
+    if (body) return `${intro}\n\n${title}\n${body}`;
+  }
+  return intro;
+}
+
 export async function searchWikipedia(
   query: string,
   opts: {
     fetchJson: FetchJson;
     locale: string;
     signal?: AbortSignal;
+    /** Un seul article par défaut : deux brouillent un petit modèle (essai 7). */
     maxArticles?: number;
+    /** Lire au-delà de l'introduction, pour une question « comment ça marche ». */
+    howItWorks?: boolean;
   },
 ): Promise<WikiPage[]> {
-  const max = opts.maxArticles ?? 2;
+  // L'API ne donne l'article entier que pour un seul article à la fois.
+  const max = opts.howItWorks ? 1 : (opts.maxArticles ?? 1);
   const params = Object.entries({
     action: 'query',
     format: 'json',
@@ -93,7 +132,7 @@ export async function searchWikipedia(
     gsrsearch: query,
     gsrlimit: String(max),
     prop: 'extracts|info',
-    exintro: '1',
+    ...(opts.howItWorks ? {exsectionformat: 'wiki'} : {exintro: '1'}),
     explaintext: '1',
     exlimit: String(max),
     inprop: 'url',
@@ -124,7 +163,13 @@ export async function searchWikipedia(
     .filter(p => p.extract && p.extract.trim())
     .sort((a, b) => (a.index ?? 99) - (b.index ?? 99))
     .slice(0, max)
-    .map(p => ({title: p.title, extract: p.extract!.trim(), url: p.fullurl}));
+    .map(p => ({
+      title: p.title,
+      extract: opts.howItWorks
+        ? howItWorksPassage(p.extract!)
+        : p.extract!.trim(),
+      url: p.fullurl,
+    }));
 }
 
 /** ≈ 4 caractères par token ; 2000 caractères ≈ 500 tokens, comme le téléphone. */

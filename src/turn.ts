@@ -8,6 +8,7 @@
 import {clockNotes, type Device} from './clock';
 import {selectTools, type ToolName} from './router';
 import {
+  asksHowItWorks,
   formatPages,
   searchWikipedia,
   wikipediaQuery,
@@ -54,6 +55,7 @@ export async function prepareTurn(
         fetchJson: opts.fetchJson,
         locale: opts.locale,
         signal: opts.signal,
+        howItWorks: asksHowItWorks(question),
       });
       if (pages.length > 0) {
         notes.push(`Wikipedia, read for this question:\n${formatPages(pages)}`);

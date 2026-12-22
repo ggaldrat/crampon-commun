@@ -7,6 +7,8 @@ import {
   wikipediaQuery,
   searchWikipedia,
   formatPages,
+  asksHowItWorks,
+  howItWorksPassage,
   runCalculate,
   runDatetime,
   runWikipedia,
@@ -139,6 +141,45 @@ describe('Wikipédia', () => {
   const pages = (list: unknown[]) =>
     vi.fn().mockResolvedValue({query: {pages: list}});
 
+  it('un seul article par défaut, l’article entier pour « comment ça marche »', async () => {
+    const f = pages([]);
+    await searchWikipedia('x', {fetchJson: f, locale: 'fr'});
+    expect(f.mock.calls[0][0]).toContain('gsrlimit=1');
+    expect(f.mock.calls[0][0]).toContain('exintro=1');
+    await searchWikipedia('x', {fetchJson: f, locale: 'fr', howItWorks: true});
+    expect(f.mock.calls[1][0]).not.toContain('exintro');
+    expect(f.mock.calls[1][0]).toContain('exsectionformat=wiki');
+  });
+
+  it.each([
+    ['Comment fonctionne une pompe ?', true],
+    ['Comment ça marche, un frigo ?', true],
+    ['Explique-moi la photosynthèse', true],
+    ['How does a pump work?', true],
+    ['Qui a écrit Le Petit Prince ?', false],
+    ['Quelle est la capitale de l’Australie ?', false],
+  ])('« %s » demande le fonctionnement : %s', (q, how) =>
+    expect(asksHowItWorks(q)).toBe(how),
+  );
+
+  it('garde l’introduction et la section « Fonctionnement » avec ses sous-sections', () => {
+    const text = [
+      'Intro.',
+      '== Histoire ==',
+      'Vieux.',
+      '== Fonctionnement ==',
+      'Le moteur tourne.',
+      '=== Aspiration ===',
+      'Le vide aspire.',
+      '== Usages ==',
+      'Partout.',
+    ].join('\n');
+    expect(howItWorksPassage(text)).toBe(
+      'Intro.\n\nFonctionnement\nLe moteur tourne.\nAspiration\nLe vide aspire.',
+    );
+    expect(howItWorksPassage('Intro.\n== Histoire ==\nVieux.')).toBe('Intro.');
+  });
+
   it('cherche avec l’identité Crampon, trie, borne et emballe', async () => {
     const f = pages([
       {
@@ -154,7 +195,11 @@ describe('Wikipédia', () => {
         index: 1,
       },
     ]);
-    const found = await searchWikipedia('x', {fetchJson: f, locale: 'fr-FR'});
+    const found = await searchWikipedia('x', {
+      fetchJson: f,
+      locale: 'fr-FR',
+      maxArticles: 2,
+    });
     expect(f.mock.calls[0][0]).toMatch(
       /^https:\/\/fr\.wikipedia\.org\/w\/api\.php\?action=query/,
     );
