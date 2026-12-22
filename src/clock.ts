@@ -3,35 +3,49 @@
  * telles quelles : un petit modèle se trompe de jour de la semaine s'il doit le
  * calculer.
  */
-import { asksDateOrTime } from './router'
-import { findPlace } from './places'
+import {asksDateOrTime} from './router';
+import {findPlace} from './places';
 
-export type Device = 'phone' | 'computer'
+export type Device = 'phone' | 'computer';
 
 export const deviceTimeZone = (): string =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
 export const clockParts = (timeZone: string, date: Date) => {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit',
-  }).formatToParts(date)
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00'
-  const weekday = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long' }).format(date)
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(date);
+  const get = (type: string) => parts.find(p => p.type === type)?.value ?? '00';
+  const weekday = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    weekday: 'long',
+  }).format(date);
   return {
     weekday,
     day: `${get('year')}-${get('month')}-${get('day')}`,
     time: `${get('hour')}:${get('minute')}`,
     seconds: get('second'),
-  }
-}
+  };
+};
 
-const where = (device: Device) => (device === 'phone' ? "the user's phone" : "the user's computer")
+const where = (device: Device) =>
+  device === 'phone' ? "the user's phone" : "the user's computer";
 
-export const deviceClockNote = (now: Date, device: Device, timeZone = deviceTimeZone()): string => {
-  const { weekday, day, time } = clockParts(timeZone, now)
-  return `Current date and time on ${where(device)}: ${weekday} ${day}, ${time} (${timeZone}). Answer questions about the date or time from it.`
-}
+export const deviceClockNote = (
+  now: Date,
+  device: Device,
+  timeZone = deviceTimeZone(),
+): string => {
+  const {weekday, day, time} = clockParts(timeZone, now);
+  return `Current date and time on ${where(device)}: ${weekday} ${day}, ${time} (${timeZone}). Answer questions about the date or time from it.`;
+};
 
 /**
  * Ce qu'il faut ajouter à l'invite pour une question sur la date ou l'heure :
@@ -43,17 +57,17 @@ export function clockNotes(
   question: string,
   now: Date,
   device: Device,
-  timeZone = deviceTimeZone()
-): { notes: string[]; place: boolean } {
-  if (!asksDateOrTime(question)) return { notes: [], place: false }
-  const notes = [deviceClockNote(now, device, timeZone)]
-  const found = findPlace(question)
+  timeZone = deviceTimeZone(),
+): {notes: string[]; place: boolean} {
+  if (!asksDateOrTime(question)) return {notes: [], place: false};
+  const notes = [deviceClockNote(now, device, timeZone)];
+  const found = findPlace(question);
   if (found && found.timeZone !== timeZone) {
-    const { weekday, day, time } = clockParts(found.timeZone, now)
+    const {weekday, day, time} = clockParts(found.timeZone, now);
     notes.push(
-      `Current date and time in ${found.place} (${found.timeZone}): ${weekday} ${day}, ${time}. Answer a question about the time there from it.`
-    )
-    return { notes, place: true }
+      `Current date and time in ${found.place} (${found.timeZone}): ${weekday} ${day}, ${time}. Answer a question about the time there from it.`,
+    );
+    return {notes, place: true};
   }
-  return { notes, place: false }
+  return {notes, place: false};
 }

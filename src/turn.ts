@@ -5,38 +5,48 @@
  * Wikipédia) : un petit modèle voit souvent l'outil sans l'appeler (essai
  * LFM3 1.7B du 22/12/2026).
  */
-import { clockNotes, type Device } from './clock'
-import { selectTools, type ToolName } from './router'
-import { formatPages, searchWikipedia, wikipediaQuery, type FetchJson } from './wikipedia'
+import {clockNotes, type Device} from './clock';
+import {selectTools, type ToolName} from './router';
+import {
+  formatPages,
+  searchWikipedia,
+  wikipediaQuery,
+  type FetchJson,
+} from './wikipedia';
 
 export type TurnPlan = {
   /** Outils encore à montrer au modèle. */
-  tools: ToolName[]
+  tools: ToolName[];
   /** Renseignements à ajouter à l'invite, avant la question. */
-  notes: string[]
+  notes: string[];
   /** Liens des articles lus d'office (le téléphone les autorise pour read_url). */
-  links: string[]
-}
+  links: string[];
+};
 
 export async function prepareTurn(
   question: string,
   opts: {
-    device: Device
-    now?: Date
-    timeZone?: string
+    device: Device;
+    now?: Date;
+    timeZone?: string;
     /** Sans réseau (ou sans accord), pas de recherche d'office. */
-    fetchJson?: FetchJson
-    locale: string
-    signal?: AbortSignal
-  }
+    fetchJson?: FetchJson;
+    locale: string;
+    signal?: AbortSignal;
+  },
 ): Promise<TurnPlan> {
-  let tools = selectTools(question)
-  const clock = clockNotes(question, opts.now ?? new Date(), opts.device, opts.timeZone)
-  const notes = [...clock.notes]
-  const links: string[] = []
-  if (clock.place) tools = tools.filter((t) => t !== 'datetime')
+  let tools = selectTools(question);
+  const clock = clockNotes(
+    question,
+    opts.now ?? new Date(),
+    opts.device,
+    opts.timeZone,
+  );
+  const notes = [...clock.notes];
+  const links: string[] = [];
+  if (clock.place) tools = tools.filter(t => t !== 'datetime');
   // Une question de date ou d'heure n'est pas une question pour Wikipédia.
-  if (clock.notes.length > 0) tools = tools.filter((t) => t !== 'wikipedia')
+  if (clock.notes.length > 0) tools = tools.filter(t => t !== 'wikipedia');
 
   if (tools.includes('wikipedia') && opts.fetchJson) {
     try {
@@ -44,15 +54,15 @@ export async function prepareTurn(
         fetchJson: opts.fetchJson,
         locale: opts.locale,
         signal: opts.signal,
-      })
+      });
       if (pages.length > 0) {
-        notes.push(`Wikipedia, read for this question:\n${formatPages(pages)}`)
-        links.push(...pages.map((p) => p.url).filter((u): u is string => !!u))
-        tools = tools.filter((t) => t !== 'wikipedia')
+        notes.push(`Wikipedia, read for this question:\n${formatPages(pages)}`);
+        links.push(...pages.map(p => p.url).filter((u): u is string => !!u));
+        tools = tools.filter(t => t !== 'wikipedia');
       }
     } catch {
       // Hors ligne ou Wikipédia injoignable : on laisse l'outil au modèle.
     }
   }
-  return { tools, notes, links }
+  return {tools, notes, links};
 }
