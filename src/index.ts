@@ -9,3 +9,5 @@ export * from './tools';
 export * from './prompt';
 export * from './turn';
 export * from './ui';
+export * from './speed';
+export * from './reports';

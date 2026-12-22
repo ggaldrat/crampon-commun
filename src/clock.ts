@@ -49,7 +49,7 @@ export const deviceClockNote = (
 
 /**
  * Ce qu'il faut ajouter à l'invite pour une question sur la date ou l'heure :
- * l'horloge de l'appareil, et celle du lieu nommé s'il est connu. `place` vaut
+ * l'horloge du lieu nommé s'il est connu, sinon celle de l'appareil. `place` vaut
  * true quand l'heure d'un autre lieu est donnée : l'outil datetime est alors
  * inutile.
  */
@@ -60,14 +60,19 @@ export function clockNotes(
   timeZone = deviceTimeZone(),
 ): {notes: string[]; place: boolean; placeName?: string} {
   if (!asksDateOrTime(question)) return {notes: [], place: false};
-  const notes = [deviceClockNote(now, device, timeZone)];
   const found = findPlace(question);
   if (found && found.timeZone !== timeZone) {
+    // Seulement l'horloge du lieu : avec les deux, un petit modèle mélange la
+    // date de l'appareil et l'heure du lieu (essai 9, 22/12/2026).
     const {weekday, day, time} = clockParts(found.timeZone, now);
-    notes.push(
-      `Current date and time in ${found.place} (${found.timeZone}): ${weekday} ${day}, ${time}. Answer a question about the time there from it.`,
-    );
-    return {notes, place: true, placeName: found.place};
+    const name = found.place.replace(/(^|[\s-])\p{L}/gu, c => c.toUpperCase());
+    return {
+      notes: [
+        `Current date and time in ${name} (${found.timeZone}): ${weekday} ${day}, ${time}. Answer with this date and time only.`,
+      ],
+      place: true,
+      placeName: found.place,
+    };
   }
-  return {notes, place: false};
+  return {notes: [deviceClockNote(now, device, timeZone)], place: false};
 }

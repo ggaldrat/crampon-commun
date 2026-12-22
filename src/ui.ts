@@ -100,6 +100,11 @@ export const UI_TEXT = {
   integratedGpu: 'integrated GPU',
   trialSlow: 'Slow on this device. Try a lighter model?',
   trialSwitch: 'Switch',
+  trialKeep: 'Keep',
+  /** Écran About : ce que la version d'essai envoie. */
+  reportsNotice:
+    'Test version: usage data (speed, model, errors) and your questions and answers are sent to the developer to improve Crampon.',
+  updatesNotice: 'New versions: crampon.blandy-studio.com',
 } as const;
 
 export const TOOL_LABELS: Record<ToolName, string> = {

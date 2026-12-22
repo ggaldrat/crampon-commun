@@ -85,7 +85,7 @@ describe('heure d’un autre lieu', () => {
     expect(findPlace('Comment vas-tu ?')).toBeNull();
   });
 
-  it('donne l’horloge de l’appareil et celle de Tokyo', () => {
+  it('seulement l’horloge de Tokyo, pas celle de l’appareil', () => {
     const c = clockNotes(
       'Quelle heure est-il à Tokyo ?',
       NOW,
@@ -93,12 +93,11 @@ describe('heure d’un autre lieu', () => {
       'Europe/Paris',
     );
     expect(c.place).toBe(true);
+    expect(c.notes).toHaveLength(1);
     expect(c.notes[0]).toContain(
-      "the user's computer: Tuesday 2026-12-22, 09:30 (Europe/Paris)",
+      'Tokyo (Asia/Tokyo): Tuesday 2026-12-22, 17:30',
     );
-    expect(c.notes[1]).toContain(
-      'tokyo (Asia/Tokyo): Tuesday 2026-12-22, 17:30',
-    );
+    expect(c.notes[0]).not.toContain('Europe/Paris');
   });
 
   it('seulement l’horloge pour « quelle heure est-il ? »', () => {
