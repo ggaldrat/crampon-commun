@@ -1,0 +1,17 @@
+{
+  "name": "@crampon/commun",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Code commun de Crampon (téléphone et ordinateur) : tri des questions, outils, consigne, horloge, Wikipédia.",
+  "license": "Apache-2.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest --run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}
