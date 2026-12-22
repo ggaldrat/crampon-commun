@@ -240,6 +240,7 @@ describe('préparation du tour', () => {
 
   it('heure à Tokyo : donnée d’office, plus d’outil', async () => {
     const p = await prepareTurn('Quelle heure est-il à Tokyo ?', opts);
+    expect(p.served).toEqual([{tool: 'datetime', detail: 'Tokyo'}]);
     expect(p.tools).toEqual([]);
     expect(p.notes.join('\n')).toContain('Asia/Tokyo');
   });
@@ -267,6 +268,13 @@ describe('préparation du tour', () => {
     expect(p.tools).toEqual([]);
     expect(p.notes[0]).toContain('Pompe');
     expect(p.links).toEqual(['https://fr.wikipedia.org/wiki/Pompe']);
+    expect(p.served).toEqual([
+      {
+        tool: 'wikipedia',
+        detail: 'Pompe',
+        url: 'https://fr.wikipedia.org/wiki/Pompe',
+      },
+    ]);
   });
 
   it('hors ligne : l’outil reste au modèle', async () => {
@@ -286,6 +294,7 @@ describe('préparation du tour', () => {
       tools: ['calculate'],
       notes: [],
       links: [],
+      served: [],
     });
   });
 });

@@ -6,6 +6,7 @@ import {
   formatSize,
   toolChip,
   bestFor,
+  toolCallChip,
 } from '../index';
 
 describe('interface commune', () => {
@@ -36,5 +37,20 @@ describe('interface commune', () => {
       Object.keys(THEMES.light).sort(),
     );
     expect(bestFor('computer')).toBe('Best for this computer');
+  });
+});
+
+describe('pastilles des outils appelés', () => {
+  it('reprend le calcul, le lieu ou la recherche', () => {
+    expect(
+      toolCallChip('calculate', {expression: '80 * 15%'}, '80 * 15% = 12'),
+    ).toBe('Calculator · 80 * 15% = 12');
+    expect(toolCallChip('datetime', {timezone: 'America/New_York'})).toBe(
+      'Time · New York',
+    );
+    expect(toolCallChip('wikipedia', {query: 'pompe'})).toBe(
+      'Wikipedia · pompe',
+    );
+    expect(toolCallChip('datetime', {})).toBe('Time');
   });
 });

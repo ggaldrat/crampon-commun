@@ -58,7 +58,7 @@ export function clockNotes(
   now: Date,
   device: Device,
   timeZone = deviceTimeZone(),
-): {notes: string[]; place: boolean} {
+): {notes: string[]; place: boolean; placeName?: string} {
   if (!asksDateOrTime(question)) return {notes: [], place: false};
   const notes = [deviceClockNote(now, device, timeZone)];
   const found = findPlace(question);
@@ -67,7 +67,7 @@ export function clockNotes(
     notes.push(
       `Current date and time in ${found.place} (${found.timeZone}): ${weekday} ${day}, ${time}. Answer a question about the time there from it.`,
     );
-    return {notes, place: true};
+    return {notes, place: true, placeName: found.place};
   }
   return {notes, place: false};
 }

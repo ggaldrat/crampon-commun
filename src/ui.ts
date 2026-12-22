@@ -161,3 +161,32 @@ export function toolChip(tool: ToolName, detail?: string): string {
   const d = detail?.replace(/\s+/g, ' ').trim();
   return d ? `${label} · ${d.length > 48 ? `${d.slice(0, 47)}…` : d}` : label;
 }
+
+/**
+ * Pastille d'un outil appelé par le modèle, d'après ses arguments et sa
+ * réponse : « Calculator · 80 * 15% = 12 », « Time · Tokyo », « Wikipedia · pompe ».
+ */
+export function toolCallChip(
+  tool: ToolName,
+  input?: Record<string, unknown>,
+  output?: string,
+): string {
+  const arg = (k: string) =>
+    typeof input?.[k] === 'string' ? (input[k] as string) : '';
+  switch (tool) {
+    case 'calculate':
+      return toolChip(
+        tool,
+        output && / = /.test(output) ? output : arg('expression'),
+      );
+    case 'datetime':
+      return toolChip(
+        tool,
+        arg('timezone').split('/').pop()?.replace(/_/g, ' '),
+      );
+    case 'wikipedia':
+      return toolChip(tool, arg('query'));
+    default:
+      return toolChip(tool, arg('url'));
+  }
+}

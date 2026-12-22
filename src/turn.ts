@@ -22,7 +22,14 @@ export type TurnPlan = {
   notes: string[];
   /** Liens des articles lus d'office (le téléphone les autorise pour read_url). */
   links: string[];
+  /**
+   * Ce qui a été servi d'office, pour l'afficher comme un outil appelé
+   * (pastille « Wikipedia · Pompe », « Time · Tokyo »).
+   */
+  served: ServedTool[];
 };
+
+export type ServedTool = {tool: ToolName; detail: string; url?: string};
 
 export async function prepareTurn(
   question: string,
@@ -45,6 +52,13 @@ export async function prepareTurn(
   );
   const notes = [...clock.notes];
   const links: string[] = [];
+  const served: ServedTool[] = [];
+  if (clock.placeName) {
+    const name = clock.placeName.replace(/(^|[\s-])\p{L}/gu, c =>
+      c.toUpperCase(),
+    );
+    served.push({tool: 'datetime', detail: name});
+  }
   if (clock.place) tools = tools.filter(t => t !== 'datetime');
   // Une question de date ou d'heure n'est pas une question pour Wikipédia.
   if (clock.notes.length > 0) tools = tools.filter(t => t !== 'wikipedia');
@@ -60,11 +74,18 @@ export async function prepareTurn(
       if (pages.length > 0) {
         notes.push(`Wikipedia, read for this question:\n${formatPages(pages)}`);
         links.push(...pages.map(p => p.url).filter((u): u is string => !!u));
+        served.push(
+          ...pages.map(p => ({
+            tool: 'wikipedia' as const,
+            detail: p.title,
+            url: p.url,
+          })),
+        );
         tools = tools.filter(t => t !== 'wikipedia');
       }
     } catch {
       // Hors ligne ou Wikipédia injoignable : on laisse l'outil au modèle.
     }
   }
-  return {tools, notes, links};
+  return {tools, notes, links, served};
 }
