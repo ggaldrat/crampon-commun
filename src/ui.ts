@@ -101,6 +101,13 @@ export const UI_TEXT = {
   trialSlow: 'Slow on this device. Try a lighter model?',
   trialSwitch: 'Switch',
   trialKeep: 'Keep',
+  /** Accueil sans choix (22/12/2026) : tout se fait seul. */
+  gettingReady: 'Getting ready',
+  waitingWifi: 'Waiting for Wi-Fi',
+  /** About : ce que Crampon a choisi. */
+  aboutModel: 'Model',
+  aboutSpeed: 'Speed',
+  aboutMemory: 'Memory',
   /** Écran About : ce que la version d'essai envoie. */
   reportsNotice:
     'Test version: usage data (speed, model, errors) and your questions and answers are sent to the developer to improve Crampon.',
