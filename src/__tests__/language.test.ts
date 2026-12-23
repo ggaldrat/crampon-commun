@@ -16,15 +16,21 @@ describe('langue de la question (essai 12)', () => {
   });
   it('reconnaît le français sur un appareil en anglais', () => {
     expect(questionLanguage('Combien font 15 % de 80 ?', 'en-US')).toBe('fr');
-    expect(questionLanguage('Quelle heure est-il à Tokyo ?', 'en-US')).toBe('fr');
-    expect(questionLanguage('Comment fonctionne une pompe ?', 'en-US')).toBe('fr');
+    expect(questionLanguage('Quelle heure est-il à Tokyo ?', 'en-US')).toBe(
+      'fr',
+    );
+    expect(questionLanguage('Comment fonctionne une pompe ?', 'en-US')).toBe(
+      'fr',
+    );
   });
   it('sans mots, la langue de l’appareil', () => {
     expect(questionLanguage('2^10', 'fr-FR')).toBe('fr');
     expect(questionLanguage('5/8', 'en-GB')).toBe('en');
   });
   it('donne la consigne de langue', () => {
-    expect(languageNote('en')).toBe('The question is in English: answer in English.');
+    expect(languageNote('en')).toBe(
+      'The question is in English: answer in English.',
+    );
   });
   it('cherche « pump » seul, sur le Wikipédia anglais', async () => {
     expect(wikipediaQuery('How does a pump work?')).toBe('pump');
@@ -34,16 +40,30 @@ describe('langue de la question (essai 12)', () => {
       locale: 'fr-FR',
       fetchJson: f,
     });
-    expect(f.mock.calls[0][0]).toMatch(/^https:\/\/en\.wikipedia\.org\/.*gsrsearch=pump&/);
-    expect(p.notes.at(-1)).toBe('The question is in English: answer in English.');
+    expect(f.mock.calls[0][0]).toMatch(
+      /^https:\/\/en\.wikipedia\.org\/.*gsrsearch=pump&/,
+    );
+    expect(p.notes.at(-1)).toBe(
+      'The question is in English: answer in English.',
+    );
   });
 });
 
 describe('modèles de repli (essai 12)', () => {
   it('reconnaît les modèles qui raisonnent à voix haute', () => {
-    expect(isThinkingModel('lmstudio-community/LFM2.5-1.2B-Thinking-GGUF/LFM2.5-1.2B-Thinking-Q4_K_M.gguf')).toBe(true);
-    expect(isThinkingModel('unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/x.gguf')).toBe(true);
-    expect(isThinkingModel('bartowski/HuggingFaceTB_SmolLM3-3B-GGUF/HuggingFaceTB_SmolLM3-3B-Q4_0.gguf')).toBe(false);
+    expect(
+      isThinkingModel(
+        'lmstudio-community/LFM2.5-1.2B-Thinking-GGUF/LFM2.5-1.2B-Thinking-Q4_K_M.gguf',
+      ),
+    ).toBe(true);
+    expect(
+      isThinkingModel('unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/x.gguf'),
+    ).toBe(true);
+    expect(
+      isThinkingModel(
+        'bartowski/HuggingFaceTB_SmolLM3-3B-GGUF/HuggingFaceTB_SmolLM3-3B-Q4_0.gguf',
+      ),
+    ).toBe(false);
     expect(isThinkingModel('LiquidAI/LFM3-1_7B-Q4_K_M')).toBe(false);
   });
   it('seuil du téléphone à 5 tok/s', () => {

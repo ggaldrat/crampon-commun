@@ -98,14 +98,14 @@ export function howItWorksPassage(extract: string): string {
   const parts = extract.split(/^(=+ .+? =+)\s*$/m);
   const intro = parts[0].trim();
   for (let i = 1; i < parts.length - 1; i += 2) {
-    const title = parts[i].replace(/=/g, '').trim();
+    const title = parts[i].replace(/[=]/g, '').trim();
     if (!HOW_SECTION.test(fold(title))) continue;
     // La section et ses sous-sections, jusqu'au titre suivant de même niveau.
     const level = parts[i].indexOf(' ');
     let body = parts[i + 1].trim();
     for (let j = i + 2; j < parts.length - 1; j += 2) {
       if (parts[j].indexOf(' ') <= level) break;
-      body += `\n${parts[j].replace(/=/g, '').trim()}\n${parts[j + 1].trim()}`;
+      body += `\n${parts[j].replace(/[=]/g, '').trim()}\n${parts[j + 1].trim()}`;
     }
     if (body) return `${intro}\n\n${title}\n${body}`;
   }

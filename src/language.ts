@@ -15,7 +15,7 @@ const WORDS: Record<string, Set<string>> = {
     ),
   ),
   fr: new Set(
-    'le la les est sont etait que qui quoi comment combien quel quelle quels quelles ou un une des du de et a il elle je tu mon ma mes pour avec dans sur font fait heure pourquoi quand est-ce c\'est moi peux-tu stp svp'.split(
+    "le la les est sont etait que qui quoi comment combien quel quelle quels quelles ou un une des du de et a il elle je tu mon ma mes pour avec dans sur font fait heure pourquoi quand est-ce c'est moi peux-tu stp svp".split(
       ' ',
     ),
   ),
@@ -27,8 +27,7 @@ export function questionLanguage(question: string, locale: string): string {
     .replace(/[^\p{L}\s'-]/gu, ' ')
     .split(/\s+/)
     .filter(Boolean);
-  const score = (lang: string) =>
-    words.filter(w => WORDS[lang].has(w)).length;
+  const score = (lang: string) => words.filter(w => WORDS[lang].has(w)).length;
   const en = score('en');
   const fr = score('fr') + (/[éèêàùçôîœ]/i.test(question) ? 1 : 0);
   if (en > fr) return 'en';
