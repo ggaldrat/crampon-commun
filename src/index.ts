@@ -11,3 +11,4 @@ export * from './turn';
 export * from './ui';
 export * from './speed';
 export * from './reports';
+export * from './version';
