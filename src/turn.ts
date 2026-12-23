@@ -12,6 +12,7 @@ import {
   asksHowItWorks,
   formatPages,
   searchWikipedia,
+  wikipediaLanguage,
   wikipediaQuery,
   type FetchJson,
 } from './wikipedia';
@@ -90,6 +91,15 @@ export async function prepareTurn(
       // Hors ligne ou Wikipédia injoignable : on laisse l'outil au modèle.
     }
   }
-  notes.push(languageNote(lang));
+  // La langue n'est rappelée que si elle sert : autre langue que l'appareil,
+  // question sans mots, ou notes (souvent en anglais) à côté. Sinon le début
+  // de l'échange reste identique d'un tour à l'autre (cache de llama.cpp).
+  if (
+    notes.length > 0 ||
+    lang !== wikipediaLanguage(opts.locale) ||
+    !/\p{L}/u.test(question)
+  ) {
+    notes.push(languageNote(lang));
+  }
   return {tools, notes, links, served};
 }

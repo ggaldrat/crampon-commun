@@ -291,7 +291,7 @@ describe('préparation du tour', () => {
   it('calcul : l’outil reste au modèle, rien d’ajouté', async () => {
     expect(await prepareTurn('Combien font 15 % de 80 ?', opts)).toEqual({
       tools: ['calculate'],
-      notes: ['The question is in French: answer in French.'],
+      notes: [],
       links: [],
       served: [],
     });

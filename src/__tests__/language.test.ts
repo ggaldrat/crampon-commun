@@ -50,3 +50,19 @@ describe('modèles de repli (essai 12)', () => {
     expect(MIN_SPEED.phone).toBe(5);
   });
 });
+
+describe('consigne de langue seulement quand elle sert', () => {
+  const opts = {device: 'computer' as const, locale: 'fr-FR'};
+  it('rien pour une question en français sur un appareil en français', async () => {
+    expect((await prepareTurn('Bonjour, ça va ?', opts)).notes).toEqual([]);
+  });
+  it('une consigne pour une question sans mots', async () => {
+    expect((await prepareTurn('2^10', opts)).notes).toEqual([
+      'The question is in French: answer in French.',
+    ]);
+  });
+  it('une consigne à côté de la note d’heure (en anglais)', async () => {
+    const p = await prepareTurn('Quelle heure est-il à Tokyo ?', opts);
+    expect(p.notes.at(-1)).toBe('The question is in French: answer in French.');
+  });
+});
