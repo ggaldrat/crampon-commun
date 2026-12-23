@@ -5,6 +5,7 @@
  * Wikipédia) : un petit modèle voit souvent l'outil sans l'appeler (essai
  * LFM3 1.7B du 22/12/2026).
  */
+import {languageNote, questionLanguage} from './language';
 import {clockNotes, type Device} from './clock';
 import {selectTools, type ToolName} from './router';
 import {
@@ -44,6 +45,8 @@ export async function prepareTurn(
   },
 ): Promise<TurnPlan> {
   let tools = selectTools(question);
+  // Langue de la question, pas celle de l'appareil (essai 12).
+  const lang = questionLanguage(question, opts.locale);
   const clock = clockNotes(
     question,
     opts.now ?? new Date(),
@@ -67,7 +70,7 @@ export async function prepareTurn(
     try {
       const pages = await searchWikipedia(wikipediaQuery(question), {
         fetchJson: opts.fetchJson,
-        locale: opts.locale,
+        locale: lang,
         signal: opts.signal,
         howItWorks: asksHowItWorks(question),
       });
@@ -87,5 +90,6 @@ export async function prepareTurn(
       // Hors ligne ou Wikipédia injoignable : on laisse l'outil au modèle.
     }
   }
+  notes.push(languageNote(lang));
   return {tools, notes, links, served};
 }

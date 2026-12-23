@@ -46,6 +46,8 @@ const SCAFFOLD = [
   /\bwhere is\b/g,
   /\btell me about\b/g,
   /\bexplain\b/g,
+  // « How does a pump work? » : « work » n'est pas le sujet (essai 12).
+  /\bworks?\s*$/g,
 ];
 const STOP = new Set(
   'le la les l un une des du de d au aux en et ou a the a an of to in on is it ce cette ces mon ma mes ton ta tes son sa ses moi toi nous vous je tu il elle on se s y'.split(

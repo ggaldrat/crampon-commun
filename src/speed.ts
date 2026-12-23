@@ -7,7 +7,15 @@
 export const SPEED_MIN_TOKENS = 20;
 export const SPEED_SAMPLES = 3;
 /** Seuils par défaut (tok/s), quand les règles n'en donnent pas. */
-export const MIN_SPEED = {phone: 6, computer: 3.5} as const;
+// Téléphone : 5 (essai 12, 23/12/2026 : SmolLM3 à 5,5 tok/s convient).
+export const MIN_SPEED = {phone: 5, computer: 3.5} as const;
+
+/**
+ * Modèle qui raisonne à voix haute (« Thinking », « R1 »…) : jamais choisi
+ * comme modèle de repli, son raisonnement brut s'affiche (essai 12).
+ */
+export const isThinkingModel = (id: string): boolean =>
+  /thinking|reason|(^|[-_/])r1([-_.]|$)|qwq/i.test(id);
 
 export const median = (xs: number[]): number => {
   const s = [...xs].sort((a, b) => a - b);

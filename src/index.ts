@@ -12,3 +12,4 @@ export * from './ui';
 export * from './speed';
 export * from './reports';
 export * from './version';
+export * from './language';
